@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard ความพึงพอใจ โรงเรียนหัวหิน 2568</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--navy:#1B3A6B;--blue:#2563EB;--teal:#0F766E;--amber:#B45309;--purple:#7C3AED;--orange:#EA580C;--green:#15803D;--red:#DC2626;--slate:#F1F5F9;--border:#CBD5E1}
+body{font-family:'Sarabun',sans-serif;background:#EEF2F7;color:#1E293B;min-height:100vh}
+.header{background:linear-gradient(135deg,#1B3A6B 0%,#2563EB 100%);color:#fff;padding:20px 32px 16px;position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(27,58,107,.35)}
+.header h1{font-size:1.4rem;font-weight:700;letter-spacing:.3px}
+.header p{font-size:.82rem;opacity:.8;margin-top:4px}
+.header-meta{display:flex;gap:12px;margin-top:10px;flex-wrap:wrap}
+.chip{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:3px 12px;font-size:.78rem;white-space:nowrap}
+.container{max-width:1440px;margin:0 auto;padding:22px 28px 40px}
+.kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:22px}
+.kpi-card{border-radius:14px;padding:18px 16px 14px;display:flex;flex-direction:column;align-items:center;box-shadow:0 2px 12px rgba(0,0,0,.1);cursor:default;transition:transform .2s,box-shadow .2s}
+.kpi-card:hover{transform:translateY(-3px);box-shadow:0 6px 20px rgba(0,0,0,.15)}
+.kpi-card .icon{font-size:1.6rem;margin-bottom:6px}
+.kpi-card .label{font-size:.72rem;font-weight:600;opacity:.85;text-align:center;margin-bottom:4px}
+.kpi-card .score{font-size:2.4rem;font-weight:700;line-height:1}
+.kpi-card .sublabel{font-size:.7rem;opacity:.75;margin-top:4px}
+.kpi-card .badge{background:rgba(255,255,255,.25);border-radius:10px;padding:2px 10px;font-size:.72rem;margin-top:6px;font-weight:600}
+.kpi-total{background:linear-gradient(135deg,#B45309,#F59E0B);color:#fff}
+.kpi-student{background:linear-gradient(135deg,#0F766E,#14B8A6);color:#fff}
+.kpi-parent{background:linear-gradient(135deg,#7C3AED,#A78BFA);color:#fff}
+.kpi-teacher{background:linear-gradient(135deg,#EA580C,#FB923C);color:#fff}
+.kpi-overall{background:linear-gradient(135deg,#1B3A6B,#2563EB);color:#fff}
+.main-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}
+.card{background:#fff;border-radius:14px;padding:20px 22px;box-shadow:0 2px 10px rgba(0,0,0,.06);border:1px solid rgba(203,213,225,.6)}
+.card-header{display:flex;align-items:center;gap:10px;font-size:.95rem;font-weight:700;color:#fff;background:var(--navy);margin:-20px -22px 16px;padding:12px 18px;border-radius:14px 14px 0 0}
+.card-header.teal{background:var(--teal)}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+th{background:#E2E8F0;color:#334155;font-weight:700;padding:8px 10px;text-align:center;border:1px solid #CBD5E1;white-space:nowrap}
+td{padding:7px 10px;border:1px solid #E2E8F0}
+td:first-child{font-weight:500}
+.section-row td{background:#1B3A6B;color:#fff;font-weight:700;font-size:.8rem}
+.section-row-2 td{background:#6D28D9;color:#fff;font-weight:700;font-size:.8rem}
+.section-row-3 td{background:#C2410C;color:#fff;font-weight:700;font-size:.8rem}
+.total-row td{background:#1B3A6B;color:#FFD700;font-weight:700}
+.sub-row td{font-size:.8rem}
+.std1-row td{background:#EFF6FF}
+.std2-row td{background:#F5F3FF}
+.std3-row td{background:#FFF7ED}
+.val{text-align:center;font-weight:600}
+.score-bar{display:flex;align-items:center;gap:6px}
+.bar-wrap{flex:1;background:#E2E8F0;border-radius:4px;height:7px;overflow:hidden;min-width:50px}
+.bar-fill{height:100%;border-radius:4px}
+.highlight-max td{background:#DCFCE7!important;color:#15803D;font-weight:700}
+.highlight-min td{background:#FEE2E2!important;color:#DC2626;font-weight:700}
+.dist-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center}
+.dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;display:inline-block}
+.dist-level{display:flex;align-items:center;gap:8px}
+.chart-wrap{position:relative;width:100%}
+.criteria{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:10px 16px;margin-top:16px}
+.criteria-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.cchip{border-radius:8px;padding:3px 10px;font-size:.74rem;font-weight:600}
+.footer{text-align:center;color:#94A3B8;font-size:.74rem;margin-top:28px;padding:12px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tab{padding:5px 14px;border-radius:20px;border:1.5px solid var(--border);background:#fff;font-size:.8rem;font-weight:600;cursor:pointer;transition:all .2s;color:#475569;font-family:inherit}
+.tab.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+.tab:hover:not(.active){background:#F1F5F9}
+@media(max-width:900px){.kpi-grid{grid-template-columns:repeat(2,1fr)}.main-grid{grid-template-columns:1fr}.dist-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>📊 แดชบอร์ดสรุปผลการประเมินความพึงพอใจการบริหารจัดการศึกษา โรงเรียนหัวหิน</h1>
+  <p>ตามมาตรฐานการศึกษาของสถานศึกษา | สรุปจากแบบสอบถามออนไลน์ | ปีการศึกษา 2568</p>
+  <div class="header-meta">
+    <span class="chip">👥 ผู้ตอบ 193 คน</span>
+    <span class="chip">🎓 นักเรียน 97 คน</span>
+    <span class="chip">👨‍👩‍👧 ผู้ปกครอง 86 คน</span>
+    <span class="chip">📚 ครู 10 คน</span>
+    <span class="chip">📝 คำตอบรวม 4,053 รายการ</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- KPI CARDS -->
+  <div class="kpi-grid">
+    <div class="kpi-card kpi-total">
+      <div class="icon">⭐</div>
+      <div class="label">ค่าเฉลี่ยรวมทุกกลุ่ม</div>
+      <div class="score">4.30</div>
+      <div class="badge">ระดับ: มาก</div>
+      <div class="sublabel">คะแนนเต็ม 5.00</div>
+    </div>
+    <div class="kpi-card kpi-student">
+      <div class="icon">🎓</div>
+      <div class="label">นักเรียน</div>
+      <div class="score">4.35</div>
+      <div class="badge">ระดับ: มาก</div>
+      <div class="sublabel">97 คน</div>
+    </div>
+    <div class="kpi-card kpi-parent">
+      <div class="icon">👨‍👩‍👧</div>
+      <div class="label">ผู้ปกครอง</div>
+      <div class="score">4.26</div>
+      <div class="badge">ระดับ: มาก</div>
+      <div class="sublabel">86 คน</div>
+    </div>
+    <div class="kpi-card kpi-teacher">
+      <div class="icon">📚</div>
+      <div class="label">ครูและบุคลากร</div>
+      <div class="score">4.16</div>
+      <div class="badge">ระดับ: มาก</div>
+      <div class="sublabel">10 คน</div>
+    </div>
+    <div class="kpi-card kpi-overall">
+      <div class="icon">📈</div>
+      <div class="label">S.D. เฉลี่ยรวม</div>
+      <div class="score" style="font-size:2rem">0.73</div>
+      <div class="badge">ส่วนเบี่ยงเบน</div>
+      <div class="sublabel">21 ตัวชี้วัด</div>
+    </div>
+  </div>
+
+  <!-- ROW 1: SUMMARY TABLE + BAR CHART -->
+  <div class="main-grid">
+    <div class="card">
+      <div class="card-header">📊 สรุปผลการประเมินรายด้าน</div>
+      <table>
+        <thead>
+          <tr>
+            <th style="text-align:left;min-width:170px">ด้านการประเมิน</th>
+            <th>นักเรียน</th><th>ผู้ปกครอง</th><th>ครู</th><th>รวม</th>
+            <th style="min-width:110px">ร้อยละ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="section-row"><td colspan="6">⬛ มาตรฐานที่ 1  ด้านคุณภาพของผู้เรียน</td></tr>
+          <tr class="sub-row std1-row">
+            <td>ผลสัมฤทธิ์ทางวิชาการ (Q1-6)</td>
+            <td class="val">4.22</td><td class="val">4.12</td><td class="val">3.87</td><td class="val">4.07</td>
+            <td><div class="score-bar"><div class="bar-wrap"><div class="bar-fill" style="width:81.4%;background:#2563EB"></div></div><span style="font-size:.72rem;color:#64748B">81.4%</span></div></td>
+          </tr>
+          <tr class="sub-row std1-row">
+            <td>คุณลักษณะอันพึงประสงค์ (Q7-10)</td>
+            <td class="val">4.43</td><td class="val">4.35</td><td class="val">4.08</td><td class="val">4.29</td>
+            <td><div class="score-bar"><div class="bar-wrap"><div class="bar-fill" style="width:85.8%;background:#2563EB"></div></div><span style="font-size:.72rem;color:#64748B">85.8%</span></div></td>
+          </tr>
+          <tr class="total-row">
+            <td>รวมมาตรฐานที่ 1</td>
+            <td class="val">4.33</td><td class="val">4.24</td><td class="val">3.98</td><td class="val">4.18</td>
+            <td class="val" style="color:#FFD700">83.6%</td>
+          </tr>
+          <tr class="section-row-2"><td colspan="6">🟪 มาตรฐานที่ 2  ด้านกระบวนการบริหารและจัดการศึกษา</td></tr>
+          <tr class="sub-row std2-row">
+            <td>กระบวนการบริหารจัดการ (Q11-16)</td>
+            <td class="val">4.39</td><td class="val">4.33</td><td class="val">4.35</td><td class="val">4.36</td>
+            <td><div class="score-bar"><div class="bar-wrap"><div class="bar-fill" style="width:87.2%;background:#7C3AED"></div></div><span style="font-size:.72rem;color:#64748B">87.2%</span></div></td>
+          </tr>
+          <tr class="total-row" style="background:#4C1D95">
+            <td>รวมมาตรฐานที่ 2</td>
+            <td class="val">4.39</td><td class="val">4.33</td><td class="val">4.35</td><td class="val">4.36</td>
+            <td class="val" style="color:#E9D5FF">87.2%</td>
+          </tr>
+          <tr class="section-row-3"><td colspan="6">🟧 มาตรฐานที่ 3  การจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญ</td></tr>
+          <tr class="sub-row std3-row">
+            <td>การจัดการเรียนการสอน (Q17-21)</td>
+            <td class="val">4.38</td><td class="val">4.26</td><td class="val">4.36</td><td class="val">4.33</td>
+            <td><div class="score-bar"><div class="bar-wrap"><div class="bar-fill" style="width:86.6%;background:#EA580C"></div></div><span style="font-size:.72rem;color:#64748B">86.6%</span></div></td>
+          </tr>
+          <tr class="total-row" style="background:#C2410C">
+            <td>รวมมาตรฐานที่ 3</td>
+            <td class="val">4.38</td><td class="val">4.26</td><td class="val">4.36</td><td class="val">4.33</td>
+            <td class="val" style="color:#FED7AA">86.6%</td>
+          </tr>
+          <tr style="background:#1B3A6B;color:#FFD700;font-weight:700">
+            <td>🏆 ภาพรวมทุกด้าน</td>
+            <td class="val">4.35</td><td class="val">4.26</td><td class="val">4.16</td>
+            <td class="val" style="font-size:1rem">4.30</td><td class="val">86.0%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-header">📈 ค่าเฉลี่ยรายด้านแยกตามกลุ่มผู้ตอบ</div>
+      <div class="chart-wrap" style="height:300px">
+        <canvas id="radarChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 2: DETAIL TABLE + ITEM CHART -->
+  <div class="main-grid">
+    <div class="card">
+      <div class="card-header teal">📋 ผลการประเมินรายข้อ</div>
+      <div class="tabs">
+        <button class="tab active" onclick="filterTable('all',this)">ทั้งหมด</button>
+        <button class="tab" onclick="filterTable('std1',this)">มาตรฐาน 1</button>
+        <button class="tab" onclick="filterTable('std2',this)">มาตรฐาน 2</button>
+        <button class="tab" onclick="filterTable('std3',this)">มาตรฐาน 3</button>
+      </div>
+      <div style="overflow-y:auto;max-height:390px">
+        <table id="detailTable">
+          <thead style="position:sticky;top:0;z-index:5">
+            <tr>
+              <th style="text-align:left;min-width:180px">ข้อ / ตัวชี้วัด</th>
+              <th>นร.</th><th>ผปค.</th><th>ครู</th>
+              <th>รวม</th><th>S.D.</th>
+              <th style="min-width:100px">ร้อยละ</th>
+            </tr>
+          </thead>
+          <tbody id="detailBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header teal">📊 ค่าเฉลี่ยรายข้อ (ภาพรวมทุกกลุ่ม)</div>
+      <div class="chart-wrap" style="height:460px">
+        <canvas id="itemChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 3: DISTRIBUTION + GROUP COMPARISON -->
+  <div class="main-grid">
+    <div class="card">
+      <div class="card-header">📈 การกระจายระดับความพึงพอใจ (รวม 4,053 รายการ)</div>
+      <div class="dist-grid">
+        <table>
+          <thead><tr><th>ระดับ</th><th>จำนวน</th><th>ร้อยละ</th></tr></thead>
+          <tbody>
+            <tr><td><div class="dist-level"><span class="dot" style="background:#15803D"></span>5 มากที่สุด</div></td><td class="val">1,799</td><td class="val" style="color:#15803D;font-weight:700">44.4%</td></tr>
+            <tr><td><div class="dist-level"><span class="dot" style="background:#2563EB"></span>4 มาก</div></td><td class="val">1,713</td><td class="val" style="color:#2563EB;font-weight:700">42.3%</td></tr>
+            <tr><td><div class="dist-level"><span class="dot" style="background:#B45309"></span>3 ปานกลาง</div></td><td class="val">507</td><td class="val" style="color:#B45309;font-weight:700">12.5%</td></tr>
+            <tr><td><div class="dist-level"><span class="dot" style="background:#EA580C"></span>2 น้อย</div></td><td class="val">16</td><td class="val" style="color:#EA580C;font-weight:700">0.4%</td></tr>
+            <tr><td><div class="dist-level"><span class="dot" style="background:#DC2626"></span>1 น้อยที่สุด</div></td><td class="val">18</td><td class="val" style="color:#DC2626;font-weight:700">0.4%</td></tr>
+            <tr style="background:#F1F5F9;font-weight:700"><td>รวม</td><td class="val">4,053</td><td class="val">100%</td></tr>
+          </tbody>
+        </table>
+        <div class="chart-wrap" style="height:210px">
+          <canvas id="donutChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">👥 เปรียบเทียบค่าเฉลี่ยรายกลุ่ม</div>
+      <div class="chart-wrap" style="height:260px">
+        <canvas id="groupChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- CRITERIA -->
+  <div class="criteria">
+    <strong style="font-size:.82rem;color:#475569">📌 เกณฑ์การแปลความหมายระดับคุณภาพ</strong>
+    <div class="criteria-chips">
+      <span class="cchip" style="background:#DCFCE7;color:#15803D">4.50–5.00 = มากที่สุด</span>
+      <span class="cchip" style="background:#DBEAFE;color:#2563EB">3.50–4.49 = มาก</span>
+      <span class="cchip" style="background:#FEF3C7;color:#B45309">2.50–3.49 = ปานกลาง</span>
+      <span class="cchip" style="background:#FFEDD5;color:#EA580C">1.50–2.49 = น้อย</span>
+      <span class="cchip" style="background:#FEE2E2;color:#DC2626">1.00–1.49 = น้อยที่สุด</span>
+      <span class="cchip" style="background:#DCFCE7;color:#15803D">🟩 ข้อสูงสุด: 2.5 สภาพแวดล้อม (4.42)</span>
+      <span class="cchip" style="background:#FEE2E2;color:#DC2626">🟥 ข้อต่ำสุด: 1.1.3 นวัตกรรม (3.87)</span>
+    </div>
+  </div>
+
+  <div class="footer">จัดทำโดย : ฝ่ายวิจัยและพัฒนา โรงเรียนหัวหิน | ปีการศึกษา 2568</div>
+</div>
+
+<script>
+const detailData = [
+  {code:"1.1.1",label:"1.1.1 การอ่าน เขียน สื่อสาร คิดคำนวณ",   std:"std1",s:4.23,p:4.14,t:3.70,avg:4.02,sd:0.73,pct:80.4},
+  {code:"1.1.2",label:"1.1.2 การคิดวิเคราะห์ วิจารณญาณ",         std:"std1",s:4.26,p:4.08,t:3.70,avg:4.01,sd:0.73,pct:80.2},
+  {code:"1.1.3",label:"1.1.3 ความสามารถสร้างนวัตกรรม",            std:"std1",s:4.13,p:3.88,t:3.60,avg:3.87,sd:0.82,pct:77.4,isMin:true},
+  {code:"1.1.4",label:"1.1.4 การใช้เทคโนโลยีสารสนเทศ",           std:"std1",s:4.18,p:4.23,t:4.20,avg:4.20,sd:0.74,pct:84.0},
+  {code:"1.1.5",label:"1.1.5 ผลสัมฤทธิ์ตามหลักสูตร",             std:"std1",s:4.24,p:4.20,t:3.80,avg:4.08,sd:0.76,pct:81.6},
+  {code:"1.1.6",label:"1.1.6 ทักษะอาชีพและเจตคติ",               std:"std1",s:4.27,p:4.19,t:4.20,avg:4.22,sd:0.75,pct:84.4},
+  {code:"1.2.1",label:"1.2.1 คุณลักษณะค่านิยมที่ดี",             std:"std1",s:4.36,p:4.31,t:3.80,avg:4.16,sd:0.70,pct:83.2},
+  {code:"1.2.2",label:"1.2.2 ภูมิใจท้องถิ่นและความเป็นไทย",      std:"std1",s:4.43,p:4.40,t:4.10,avg:4.31,sd:0.70,pct:86.2},
+  {code:"1.2.3",label:"1.2.3 อยู่ร่วมกันบนความแตกต่าง",          std:"std1",s:4.53,p:4.33,t:4.30,avg:4.39,sd:0.71,pct:87.8},
+  {code:"1.2.4",label:"1.2.4 สุขภาวะกาย-จิตสังคม",               std:"std1",s:4.41,p:4.38,t:4.10,avg:4.30,sd:0.75,pct:86.0},
+  {code:"2.1",  label:"2.1 เป้าหมาย วิสัยทัศน์ พันธกิจ",         std:"std2",s:4.34,p:4.34,t:4.50,avg:4.39,sd:0.70,pct:87.8},
+  {code:"2.2",  label:"2.2 ระบบบริหารจัดการคุณภาพ",              std:"std2",s:4.38,p:4.33,t:4.20,avg:4.30,sd:0.72,pct:86.0},
+  {code:"2.3",  label:"2.3 พัฒนาวิชาการคุณภาพผู้เรียน",          std:"std2",s:4.44,p:4.35,t:4.10,avg:4.30,sd:0.70,pct:86.0},
+  {code:"2.4",  label:"2.4 พัฒนาครูและบุคลากร",                  std:"std2",s:4.35,p:4.33,t:4.40,avg:4.36,sd:0.72,pct:87.2},
+  {code:"2.5",  label:"2.5 สภาพแวดล้อมการเรียนรู้",              std:"std2",s:4.41,p:4.34,t:4.50,avg:4.42,sd:0.70,pct:88.4,isMax:true},
+  {code:"2.6",  label:"2.6 ระบบเทคโนโลยีสารสนเทศ",               std:"std2",s:4.42,p:4.33,t:4.40,avg:4.38,sd:0.69,pct:87.6},
+  {code:"3.1",  label:"3.1 การเรียนรู้ผ่านการคิดปฏิบัติ",        std:"std3",s:4.34,p:4.21,t:4.20,avg:4.25,sd:0.76,pct:85.0},
+  {code:"3.2",  label:"3.2 ครูใช้สื่อและแหล่งเรียนรู้",          std:"std3",s:4.43,p:4.28,t:4.30,avg:4.34,sd:0.70,pct:86.8},
+  {code:"3.3",  label:"3.3 บริหารจัดการชั้นเรียนเชิงบวก",        std:"std3",s:4.35,p:4.28,t:4.50,avg:4.38,sd:0.71,pct:87.6},
+  {code:"3.4",  label:"3.4 ตรวจสอบประเมินผู้เรียน",              std:"std3",s:4.37,p:4.28,t:4.20,avg:4.28,sd:0.71,pct:85.6},
+  {code:"3.5",  label:"3.5 แลกเปลี่ยนเรียนรู้และสะท้อนผล",       std:"std3",s:4.40,p:4.23,t:4.60,avg:4.41,sd:0.70,pct:88.2}
+];
+
+function buildTable(filter) {
+  const tbody = document.getElementById('detailBody');
+  tbody.innerHTML = '';
+  const rows = filter === 'all' ? detailData : detailData.filter(d => d.std === filter);
+  rows.forEach(d => {
+    const cls = d.isMax ? 'highlight-max' : d.isMin ? 'highlight-min' : '';
+    const rowBg = cls ? '' : d.std==='std1' ? '#EFF6FF' : d.std==='std2' ? '#F5F3FF' : '#FFF7ED';
+    const barColor = d.std==='std1' ? '#2563EB' : d.std==='std2' ? '#7C3AED' : '#EA580C';
+    const pctBar = `<div class="score-bar">
+      <div class="bar-wrap"><div class="bar-fill" style="width:${d.pct}%;background:${barColor}"></div></div>
+      <span style="font-size:.7rem;color:#64748B">${d.pct}%</span></div>`;
+    tbody.innerHTML += `<tr class="${cls}" style="background:${rowBg}">
+      <td>${d.label}</td>
+      <td class="val">${d.s.toFixed(2)}</td>
+      <td class="val">${d.p.toFixed(2)}</td>
+      <td class="val">${d.t.toFixed(2)}</td>
+      <td class="val" style="font-weight:700">${d.avg.toFixed(2)}</td>
+      <td class="val" style="color:#64748B">${d.sd.toFixed(2)}</td>
+      <td>${pctBar}</td></tr>`;
+  });
+}
+buildTable('all');
+
+function filterTable(std, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  buildTable(std);
+}
+
+Chart.defaults.font.family = "'Sarabun', sans-serif";
+Chart.defaults.font.size = 11;
+
+// Chart 1: Grouped Bar — รายด้านแยกกลุ่ม
+new Chart(document.getElementById('radarChart'), {
+  type: 'bar',
+  data: {
+    labels: ['ผลสัมฤทธิ์วิชาการ','คุณลักษณะพึงประสงค์','กระบวนการบริหาร','การจัดการเรียนการสอน'],
+    datasets: [
+      {label:'นักเรียน',  data:[4.22,4.43,4.39,4.38], backgroundColor:'rgba(20,184,166,.75)',  borderColor:'#0F766E', borderWidth:1.5, borderRadius:4},
+      {label:'ผู้ปกครอง', data:[4.12,4.35,4.33,4.26], backgroundColor:'rgba(124,58,237,.65)', borderColor:'#7C3AED', borderWidth:1.5, borderRadius:4},
+      {label:'ครู',       data:[3.87,4.08,4.35,4.36], backgroundColor:'rgba(234,88,12,.70)',  borderColor:'#EA580C', borderWidth:1.5, borderRadius:4}
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position:'bottom', labels:{ boxWidth:12, padding:10 } } },
+    scales: {
+      y: { min:3.5, max:5.0, ticks:{ stepSize:.25 }, grid:{ color:'#E2E8F0' } },
+      x: { grid:{ display:false } }
+    }
+  }
+});
+
+// Chart 2: Horizontal Bar — รายข้อ
+const itemColors = detailData.map(d =>
+  d.isMax ? '#15803D' : d.isMin ? '#DC2626' :
+  d.std==='std1' ? 'rgba(37,99,235,.75)' : d.std==='std2' ? 'rgba(124,58,237,.75)' : 'rgba(234,88,12,.75)'
+);
+new Chart(document.getElementById('itemChart'), {
+  type: 'bar',
+  data: {
+    labels: detailData.map(d => d.code),
+    datasets: [{ label:'ค่าเฉลี่ยรวม', data: detailData.map(d => d.avg), backgroundColor: itemColors, borderRadius: 4 }]
+  },
+  options: {
+    indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => {
+        const d = detailData[ctx.dataIndex];
+        return [` ${d.avg.toFixed(2)} คะแนน (${d.pct}%)`, d.label];
+      }}}
+    },
+    scales: {
+      x: { min:3.4, max:4.6, grid:{ color:'#E2E8F0' }, ticks:{ stepSize:.2 } },
+      y: { grid:{ display:false }, ticks:{ font:{ size:10 } } }
+    }
+  }
+});
+
+// Chart 3: Doughnut — สัดส่วนระดับ
+new Chart(document.getElementById('donutChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['5-มากที่สุด','4-มาก','3-ปานกลาง','2-น้อย','1-น้อยที่สุด'],
+    datasets: [{ data:[1799,1713,507,16,18],
+      backgroundColor:['#15803D','#2563EB','#B45309','#EA580C','#DC2626'],
+      borderWidth:2, borderColor:'#fff' }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { position:'bottom', labels:{ boxWidth:10, padding:6, font:{ size:10 } } },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw.toLocaleString()} ครั้ง (${(ctx.raw/4053*100).toFixed(1)}%)` } }
+    },
+    cutout: '62%'
+  }
+});
+
+// Chart 4: Bar — เปรียบเทียบรายกลุ่ม
+new Chart(document.getElementById('groupChart'), {
+  type: 'bar',
+  data: {
+    labels: ['นักเรียน','ผู้ปกครอง','ครูและบุคลากร'],
+    datasets: [{ label:'ค่าเฉลี่ยรวม', data:[4.35,4.26,4.16],
+      backgroundColor:['rgba(20,184,166,.8)','rgba(124,58,237,.8)','rgba(234,88,12,.8)'],
+      borderColor:['#0F766E','#7C3AED','#EA580C'], borderWidth:2, borderRadius:8 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ` ค่าเฉลี่ย: ${ctx.raw.toFixed(2)}` } }
+    },
+    scales: {
+      y: { min:3.8, max:4.6, grid:{ color:'#E2E8F0' }, ticks:{ stepSize:.1 } },
+      x: { grid:{ display:false } }
+    }
+  }
+});
+</script>
+</body>
+</html>
